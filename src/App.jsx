@@ -5,6 +5,7 @@ import HeroCarousel from "./components/HeroCarousel";
 import FindModelSection from "./components/FindModelSection";
 import LatestAdditions from "./components/LatestAdditions";
 import NewsSection from "./components/NewsSection";
+import AboutUs from "./components/AboutUs";
 import GetInTouch from "./components/GetInTouch";
 import OurMission from "./components/OurMission";
 import JoinSection from "./components/JoinSection";
@@ -53,6 +54,7 @@ export default function App() {
         <FindModelSection />
         <LatestAdditions sectionRef={latestSectionRef} />
         <NewsSection />
+        <AboutUs />
         <GetInTouch />
         <OurMission />
         <JoinSection />

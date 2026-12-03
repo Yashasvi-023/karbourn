@@ -1,9 +1,19 @@
+import { useEffect } from "react";
 import { EDITION_SPECS } from "../data/heroSlides";
 
 export default function EditionModal({ editionName, onClose }) {
   const isOpen = Boolean(editionName);
   const info =
     EDITION_SPECS[editionName] || EDITION_SPECS["Sovereign 16 - Emperor Signature"];
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
   return (
     <div className={`edition-modal${isOpen ? " is-open" : ""}`} aria-hidden={!isOpen}>
@@ -22,7 +32,9 @@ export default function EditionModal({ editionName, onClose }) {
         >
           &times;
         </button>
-        <span className="edition-modal-kicker">KARBOURÑ ATELIER SPECIFICATION</span>
+        <span className="edition-modal-kicker">
+          KARBOURÑ ATELIER SPECIFICATION &middot; {info.price}
+        </span>
         <h3 className="edition-modal-title" id="editionModalTitle">
           KARBOURÑ {editionName || "Sovereign 16 - Emperor Signature"}
         </h3>
@@ -36,7 +48,7 @@ export default function EditionModal({ editionName, onClose }) {
           ))}
         </div>
         <div className="btn-group">
-          <a href="#join" className="btn btn-slate" onClick={onClose}>
+          <a href="#contact-us" className="btn btn-slate" onClick={onClose}>
             INQUIRE ATELIER
           </a>
           <button type="button" className="btn btn-outline-dark" onClick={onClose}>

@@ -1,11 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
 import { HERO_SLIDES } from "../data/heroSlides";
 
-const SLIDE_INTERVAL_MS = 5500;
+const SLIDE_INTERVAL_MS = 10000;
 
 export default function HeroCarousel({ onDiscoverEdition, cookieDismissed }) {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const [animationKey, setAnimationKey] = useState(0);
 
   const goToSlide = useCallback((index) => {
@@ -14,15 +13,13 @@ export default function HeroCarousel({ onDiscoverEdition, cookieDismissed }) {
   }, []);
 
   useEffect(() => {
-    if (isPaused) return undefined;
-
     const timer = window.setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
       setAnimationKey((prev) => prev + 1);
     }, SLIDE_INTERVAL_MS);
 
     return () => window.clearInterval(timer);
-  }, [isPaused, animationKey]);
+  }, [animationKey]);
 
   const handleDiscoverClick = (e, edition) => {
     e.preventDefault();
@@ -30,13 +27,7 @@ export default function HeroCarousel({ onDiscoverEdition, cookieDismissed }) {
   };
 
   return (
-    <section
-      className={`hero${isPaused ? " is-paused" : ""}`}
-      id="hero"
-      aria-label="Featured Bespoke Phones"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-    >
+    <section className="hero" id="hero" aria-label="Featured Bespoke Phones">
       <div className="hero-slides">
         {HERO_SLIDES.map((slide, idx) => {
           const isActive = idx === currentSlide;
@@ -45,13 +36,23 @@ export default function HeroCarousel({ onDiscoverEdition, cookieDismissed }) {
               <img src={slide.image} alt={slide.alt} className="hero-bg" />
               <div className="hero-scrim" />
               <div className="hero-content">
+                <span className="hero-price">FROM {slide.price}</span>
                 <h1 className="hero-title">{slide.title}</h1>
                 <a
                   href="#"
-                  className="btn btn-slate hero-cta"
+                  className="btn hero-cta"
                   onClick={(e) => handleDiscoverClick(e, slide.edition)}
                 >
-                  DISCOVER NOW
+                  <span>DISCOVER NOW</span>
+                  <svg className="hero-cta-arrow" viewBox="0 0 16 10" fill="none" aria-hidden="true">
+                    <path
+                      d="M1 5H14.5M14.5 5L10.5 1M14.5 5L10.5 9"
+                      stroke="currentColor"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </a>
               </div>
             </article>
