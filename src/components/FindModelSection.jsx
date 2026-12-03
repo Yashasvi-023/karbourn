@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { BRAND_OPTIONS, PHONE_CATALOG } from "../data/phoneCatalog";
+import { useReveal } from "../utils/useReveal";
 
 export default function FindModelSection() {
+  const [cardRef, isRevealed] = useReveal(0.15);
   const [selectedBrand, setSelectedBrand] = useState("");
   const [selectedModelIdx, setSelectedModelIdx] = useState("");
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -15,8 +17,15 @@ export default function FindModelSection() {
 
   useEffect(() => {
     const handleDocClick = () => setOpenDropdown(null);
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setOpenDropdown(null);
+    };
     document.addEventListener("click", handleDocClick);
-    return () => document.removeEventListener("click", handleDocClick);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("click", handleDocClick);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   const handleBrandSelect = (brandValue) => {
@@ -49,7 +58,7 @@ export default function FindModelSection() {
 
   return (
     <section className="find-model-section" id="find-model">
-      <div className="find-model-card">
+      <div ref={cardRef} className={`find-model-card reveal-block${isRevealed ? " is-revealed" : ""}`}>
         <h2 className="section-heading section-heading-center">FIND YOUR DREAM MODEL</h2>
         <p className="section-subcopy">Choose options from below and find your customization</p>
 
@@ -162,13 +171,16 @@ export default function FindModelSection() {
             ) : (
               <>
                 <div className="search-result-info">
-                  <h3>KARBOURÑ {submittedResult.spec.name}</h3>
+                  <h3>
+                    KARBOURÑ {submittedResult.spec.name}
+                    <span className="search-result-price">{submittedResult.spec.price}</span>
+                  </h3>
                   <p>
                     {submittedResult.spec.chassis} &nbsp;&middot;&nbsp; {submittedResult.spec.storage}{" "}
                     &nbsp;&middot;&nbsp; {submittedResult.spec.edition}
                   </p>
                 </div>
-                <a href="#join" className="btn btn-slate">
+                <a href="#contact-us" className="btn btn-slate">
                   CONFIGURE BESPOKE
                 </a>
               </>

@@ -1,57 +1,79 @@
-import { useRef, useState, useEffect, useCallback } from "react";
+import { useRef } from "react";
 import { LATEST_ADDITIONS } from "../data/latestAdditions";
+import { useReveal } from "../utils/useReveal";
+
+const MARQUEE_DURATION_MS = 28000;
+const STEP_MS = MARQUEE_DURATION_MS / LATEST_ADDITIONS.length;
+
+function AdditionCard({ item, isDuplicate = false }) {
+  return (
+    <a
+      href="#find-model"
+      className="addition-card"
+      aria-hidden={isDuplicate || undefined}
+      tabIndex={isDuplicate ? -1 : undefined}
+    >
+      <img src={item.image} alt={isDuplicate ? "" : item.alt} className="addition-img" />
+      <div className="addition-top-row">
+        <div className="addition-tags">
+          {item.tags.map((tag) => (
+            <span key={tag} className="pill-tag">
+              {tag}
+            </span>
+          ))}
+        </div>
+        <span className="pill-tag pill-price">{item.price}</span>
+      </div>
+      <div className="addition-overlay" />
+      <div className="addition-footer">
+        <div className="addition-meta">
+          <span className="addition-subtitle">{item.subtitle}</span>
+          <h3 className="addition-title">{item.title}</h3>
+        </div>
+        <span className="addition-cta-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 10" fill="none">
+            <path
+              d="M1 5H14.5M14.5 5L10.5 1M14.5 5L10.5 9"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+      </div>
+    </a>
+  );
+}
 
 export default function LatestAdditions({ sectionRef }) {
-  const trackOuterRef = useRef(null);
-  const [thumbStyle, setThumbStyle] = useState({
-    width: "16%",
-    transform: "translateX(0%)",
-  });
+  const trackRef = useRef(null);
+  const [headerRef, isHeaderRevealed] = useReveal(0.2);
 
-  const updateProgress = useCallback(() => {
-    const el = trackOuterRef.current;
-    if (!el) return;
-
-    const maxScroll = el.scrollWidth - el.clientWidth;
-    if (maxScroll <= 0) {
-      setThumbStyle({ width: "100%", transform: "translateX(0)" });
-      return;
-    }
-
-    const visibleRatio = el.clientWidth / el.scrollWidth;
-    const thumbWidthPct = Math.max(15, visibleRatio * 100);
-    const progress = el.scrollLeft / maxScroll;
-    const travelPct = (100 - thumbWidthPct) * progress;
-
-    setThumbStyle({
-      width: `${thumbWidthPct}%`,
-      transform: `translateX(${(travelPct / thumbWidthPct) * 100}%)`,
-    });
-  }, []);
-
-  useEffect(() => {
-    updateProgress();
-    window.addEventListener("resize", updateProgress);
-    return () => window.removeEventListener("resize", updateProgress);
-  }, [updateProgress]);
-
-  const scrollTrack = (direction) => {
-    const el = trackOuterRef.current;
-    if (!el) return;
-    const step = Math.min(430, el.clientWidth * 0.75);
-    el.scrollBy({ left: direction * step, behavior: "smooth" });
+  const nudgeMarquee = (direction) => {
+    const el = trackRef.current;
+    if (!el || typeof el.getAnimations !== "function") return;
+    const anim = el.getAnimations()[0];
+    if (!anim || anim.currentTime == null) return;
+    const current = Number(anim.currentTime);
+    anim.currentTime =
+      (((current + direction * STEP_MS) % MARQUEE_DURATION_MS) + MARQUEE_DURATION_MS) %
+      MARQUEE_DURATION_MS;
   };
 
   return (
     <section className="latest-section" id="latest-additions" ref={sectionRef}>
-      <div className="container latest-header">
+      <div
+        ref={headerRef}
+        className={`container latest-header reveal-block${isHeaderRevealed ? " is-revealed" : ""}`}
+      >
         <h2 className="section-heading section-heading-dark">LATEST ADDITIONS</h2>
         <div className="carousel-arrows">
           <button
             className="arrow-btn"
             type="button"
             aria-label="Previous additions"
-            onClick={() => scrollTrack(-1)}
+            onClick={() => nudgeMarquee(-1)}
           >
             <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" strokeWidth="1.3" />
@@ -61,7 +83,7 @@ export default function LatestAdditions({ sectionRef }) {
             className="arrow-btn"
             type="button"
             aria-label="Next additions"
-            onClick={() => scrollTrack(1)}
+            onClick={() => nudgeMarquee(1)}
           >
             <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" strokeWidth="1.3" />
@@ -70,28 +92,24 @@ export default function LatestAdditions({ sectionRef }) {
         </div>
       </div>
 
-      <div className="latest-track-outer" ref={trackOuterRef} onScroll={updateProgress}>
-        <div className="latest-track">
-          {LATEST_ADDITIONS.map((item) => (
-            <a key={item.id} href="#" className="addition-card">
-              <img src={item.image} alt={item.alt} className="addition-img" />
-              <div className="addition-tags">
-                {item.tags.map((tag) => (
-                  <span key={tag} className="pill-tag">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-              <div className="addition-overlay" />
-              <h3 className="addition-title">{item.title}</h3>
-            </a>
-          ))}
+      <div className="latest-track-outer">
+        <div className="latest-track" ref={trackRef}>
+          <div className="latest-track-group">
+            {LATEST_ADDITIONS.map((item) => (
+              <AdditionCard key={`a-${item.id}`} item={item} />
+            ))}
+          </div>
+          <div className="latest-track-group" aria-hidden="true">
+            {LATEST_ADDITIONS.map((item) => (
+              <AdditionCard key={`b-${item.id}`} item={item} isDuplicate />
+            ))}
+          </div>
         </div>
       </div>
 
       <div className="container">
         <div className="latest-progress-track">
-          <div className="latest-progress-thumb" style={thumbStyle} />
+          <div className="latest-progress-thumb" />
         </div>
       </div>
     </section>

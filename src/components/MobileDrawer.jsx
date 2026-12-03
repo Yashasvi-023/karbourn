@@ -1,6 +1,16 @@
+import { useEffect } from "react";
 import { DRAWER_LINKS } from "../data/navigation";
 
 export default function MobileDrawer({ isOpen, onClose }) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   return (
     <div className={`mobile-drawer${isOpen ? " is-open" : ""}`} id="mobileDrawer" aria-hidden={!isOpen}>
       <div className="mobile-drawer-backdrop" onClick={onClose} />

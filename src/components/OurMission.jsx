@@ -97,7 +97,7 @@ export default function OurMission() {
         </h2>
 
         <div className="btn-group btn-group-center">
-          <a href="#" className="btn btn-outline-dark">
+          <a href="#about-us" className="btn btn-outline-dark">
             ABOUT US
           </a>
           <a href="#find-model" className="btn btn-slate">
